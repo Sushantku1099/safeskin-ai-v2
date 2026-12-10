@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>About - SafeSkin AI 2.0</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      body {
+        background: #f4f8fb;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, #0d6efd, #001f3f);
+        color: white;
+        padding: 80px 20px;
+      }
+
+      .section-title {
+        font-weight: 700;
+        margin-bottom: 40px;
+      }
+
+      .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .icon-lg {
+        font-size: 40px;
+        color: #0d6efd;
+      }
+
+      footer {
+        background: #001f3f;
+        color: white;
+        padding: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">
+          <i class="bi bi-shield-check"></i> SafeSkin AI 2.0
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="reports.html">Reports</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="about.html">About</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero text-center">
+      <div class="container">
+        <h1 class="fw-bold display-5" data-aos="fade-up">
+          <i class="bi bi-cpu"></i> SafeSkin AI 2.0
+        </h1>
+        <p class="lead" data-aos="fade-up" data-aos-delay="200">
+          Next-Generation Full-Stack Skin Cancer Detection with Gatekeeper Validation
+        </p>
+      </div>
+    </section>
+
+    <div class="container my-5">
+      <div class="text-center mb-5" data-aos="fade-up">
+        <h2 class="section-title">
+          <i class="bi bi-info-circle"></i> Project Overview
+        </h2>
+        <p>
+          SafeSkin AI 2.0 is a research prototype for seven-class dermoscopic image classification. It uses an image gatekeeper, two CNN classifiers, and a logistic regression meta-model.
+        </p>
+      </div>
+
+      <div class="row mb-5">
+        <div class="col-md-6 mb-4" data-aos="fade-right">
+          <div class="card p-4 h-100">
+            <h5><i class="bi bi-diagram-3"></i> 3-Stage AI Pipeline</h5>
+            <p>
+              <strong>1. Gatekeeper:</strong> EfficientNetV2 filters out non-skin/invalid images.<br /><br />
+              <strong>2. Base Models:</strong> DenseNet201 & InceptionV3 extract deep spatial features from the lesion.<br /><br />
+              <strong>3. Meta-Model:</strong> A Logistic Regression classifier fuses the base outputs for the final 7-class prediction.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 mb-4" data-aos="fade-left">
+          <div class="card p-4 h-100">
+            <h5><i class="bi bi-sliders"></i> Gatekeeper Threshold</h5>
+            <p>
+              Uploads with a gatekeeper score below <strong>0.17</strong> are rejected. The logistic regression meta-model selects one of the seven classes for accepted images.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-5" data-aos="zoom-in">
+        <div class="col-12">
+          <div class="card p-4 text-center">
+            <h5><i class="bi bi-eye"></i> Decoupled Explainable AI (Grad-CAM)</h5>
+            <p>
+              SafeSkin AI 2.0 utilizes a decoupled Grad-CAM algorithm to safely extract gradients from nested Keras 3 architectures:
+              <br /><strong>αₖ = GlobalAveragePooling(∂y/∂Aₖ)</strong>
+              <br /><br />
+              Heatmap = ReLU( Σ αₖ Aₖ )
+              <br /><br />
+              The overlay shows image regions that contributed to the selected class score in the base models.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mb-5" data-aos="fade-up">
+        <h2 class="section-title">
+          <i class="bi bi-graph-up"></i> Ensemble Performance Metrics
+        </h2>
+        <p>Academic lab report, Table VII. ROC-AUC is a training-phase result.</p>
+      </div>
+
+      <div class="row mb-5">
+        <div class="col-md-6 mb-4" data-aos="fade-right">
+          <canvas id="accuracyChart"></canvas>
+        </div>
+        <div class="col-md-6 mb-4" data-aos="fade-left">
+          <canvas id="aucChart"></canvas>
+        </div>
+      </div>
+
+      <div class="text-center mb-4" data-aos="fade-up">
+        <h2 class="section-title"><i class="bi bi-stars"></i> System Upgrades (v2.0)</h2>
+      </div>
+
+      <div class="row text-center">
+        <div class="col-md-4 mb-4" data-aos="zoom-in">
+          <i class="bi bi-shield-lock icon-lg"></i>
+          <h5>Smart Gatekeeper</h5>
+          <p>EfficientNetV2 rejects uploads that score below the gatekeeper threshold.</p>
+        </div>
+
+        <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="100">
+          <i class="bi bi-server icon-lg"></i>
+          <h5>Full-Stack Integration</h5>
+          <p>Powered by an asynchronous FastAPI backend and SQLAlchemy database.</p>
+        </div>
+
+        <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="200">
+          <i class="bi bi-file-earmark-medical icon-lg"></i>
+          <h5>Automated Medical Reports</h5>
+          <p>Dynamic PDF generation with dual-blended heatmaps and clinical confidence scores.</p>
+        </div>
+      </div>
+
+      <div class="row mt-5" data-aos="fade-up">
+        <div class="col-12">
+          <div class="card p-4">
+            <h5><i class="bi bi-hospital"></i> Research Scope</h5>
+            <p class="mb-0">
+              This prototype demonstrates model inference, attribution, and reporting. Independent clinical evaluation is pending.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-5 mb-4" data-aos="fade-up">
+        <h2 class="section-title"><i class="bi bi-people"></i> Project Team</h2>
+      </div>
+
+      <div class="row text-center">
+        <div class="col-md-12 mb-4" data-aos="zoom-in">
+          <div class="card p-4 bg-primary text-white h-100">
+            <i class="bi bi-person-circle fs-1"></i>
+            <h4 class="mt-3">Sushant Sagar</h4>
+            <p class="mb-0">AI System Architect & Backend Developer</p>
+          </div>
+        </div>
+
+        <div class="col-md-12 mb-4" data-aos="zoom-in">
+          <div class="card p-4 bg-primary text-white h-100">
+            <i class="bi bi-person-circle fs-1"></i>
+            <h4 class="mt-3">Abhishek Choudhary</h4>
+            <p class="mb-0">Frontend Developer & Testing</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= FOOTER ================= -->
+    <footer class="custom-footer text-white pt-5 pb-4 mt-5 shadow-lg">
+      <div class="container">
+        <div class="row text-center text-md-start">
+          <div class="col-md-5 mb-4 pe-md-5">
+            <h4 class="fw-bold mb-3">
+              <i class="bi bi-shield-check text-primary"></i> SafeSkin AI
+              <span class="text-primary">2.0</span>
+            </h4>
+            <p class="small opacity-75 mb-4 lh-lg">
+              A Next-Generation AI-Powered Skin Cancer Detection System.
+              Utilizing Deep Learning Ensembles and Explainable AI (Grad-CAM) to
+              support research on dermoscopic image classification.
+            </p>
+            <span
+              class="badge bg-primary bg-opacity-25 text-info border border-primary rounded-pill px-3 py-2"
+            >
+              <i class="bi bi-cpu me-1"></i> Ensemble Architecture
+            </span>
+          </div>
+
+          <div class="col-md-3 mb-4">
+            <h6
+              class="fw-semibold text-uppercase tracking-wider mb-4 text-primary"
+            >
+              Quick Links
+            </h6>
+            <ul class="list-unstyled small">
+              <li class="mb-3">
+                <a
+                  href="index.html"
+                  class="text-white text-decoration-none footer-link"
+                >
+                  <i class="bi bi-chevron-right small text-primary me-2"></i
+                  >Home
+                </a>
+              </li>
+              <li class="mb-3">
+                <a
+                  href="reports.html"
+                  class="text-white text-decoration-none footer-link"
+                >
+                  <i class="bi bi-chevron-right small text-primary me-2"></i
+                  >Reports
+                </a>
+              </li>
+              <li class="mb-3">
+                <a
+                  href="about.html"
+                  class="text-white text-decoration-none footer-link"
+                >
+                  <i class="bi bi-chevron-right small text-primary me-2"></i
+                  >About
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="col-md-4 mb-4">
+            <h6
+              class="fw-semibold text-uppercase tracking-wider mb-4 text-primary"
+            >
+              Developed By
+            </h6>
+            <div
+              class="d-flex align-items-center justify-content-center justify-content-md-start mb-3"
+            >
+              <div
+                class="bg-primary bg-opacity-25 text-primary rounded-circle p-2 me-3 border border-primary"
+              >
+                <i class="bi bi-person-fill fs-5"></i>
+              </div>
+              <div>
+                <p class="fw-bold mb-0">Mr. Sushant Sagar & Teams</p>
+                <p class="small opacity-75 mb-0">
+                  AI System Architect & Backend Developer
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <a
+                href="https://github.com/Sushantku1099"
+                class="text-white footer-social me-3 fs-5"
+                title="GitHub"
+                ><i class="bi bi-github"></i
+              ></a>
+              <a
+                href="https://www.linkedin.com/in/sushant-sagar-723b65338/"
+                class="text-white footer-social me-3 fs-5"
+                title="LinkedIn"
+                ><i class="bi bi-linkedin"></i
+              ></a>
+              <a href="mailto:sushantku1099@gmail.com" class="text-white footer-social fs-5" title="Email"
+                ><i class="bi bi-envelope-fill"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-light opacity-25 my-4" />
+
+        <div
+          class="d-flex flex-column flex-md-row justify-content-between align-items-center small opacity-75"
+        >
+          <div class="mb-2 mb-md-0">
+            &copy; 2026 SafeSkin AI Diagnostic System. All Rights Reserved.
+          </div>
+          <div>
+            Powered by <span class="fw-semibold text-info">FastAPI</span> &
+            <span class="fw-semibold text-warning">TensorFlow</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+    <script>
+      AOS.init({ once: true });
+
+      // Chart Configurations updated for SafeSkin 2.0 metrics
+      new Chart(document.getElementById("accuracyChart"), {
+        type: "bar",
+        data: {
+          labels: ["Accuracy", "Balanced accuracy", "Macro recall", "Macro precision"],
+          datasets: [{
+            label: "Ensemble Performance (%)",
+            data: [75.63, 74.50, 75, 61],
+            backgroundColor: ["#0d6efd", "#dc3545", "#198754", "#6f42c1"],
+            borderRadius: 5
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      new Chart(document.getElementById("aucChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Training-phase ROC-AUC (%)", "Remaining"],
+          datasets: [{
+            data: [93, 7],
+            backgroundColor: ["#0d6efd", "#e9ecef"],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, cutout: '75%' }
+      });
+    </script>
+  </body>
+</html>

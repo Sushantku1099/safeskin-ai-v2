@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeSkin AI - Medical Diagnostic System</title>
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="#"
+          ><i class="bi bi-shield-check"></i> SafeSkin AI 2.0</a
+        >
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="reports.html">Reports</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="about.html">About</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero-section text-center text-white">
+      <div class="container">
+        <h1 class="display-5 fw-bold">AI-Powered Skin Cancer Detection</h1>
+        <p class="lead">Deep Learning Ensemble + Explainable GradCAM</p>
+      </div>
+    </section>
+
+    <!-- FORM -->
+    <div class="container my-5">
+      <div class="card p-4 shadow-lg animate-fade">
+        <h4 class="text-primary fw-bold mb-4">
+          <i class="bi bi-person-vcard"></i> Patient Information
+        </h4>
+
+        <form id="predictForm" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Patient Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="patient_name"
+                required
+              />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Age</label>
+              <input
+                type="number"
+                class="form-control"
+                id="age"
+                min="1"
+                max="120"
+                required
+              />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Gender</label>
+              <select class="form-select" id="gender" required>
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Doctor Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="doctor_name"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="form-label">Upload Dermoscopic Image</label>
+            <input
+              type="file"
+              class="form-control"
+              id="image"
+              accept="image/png,image/jpeg"
+              required
+            />
+          </div>
+
+          <div class="text-center mt-4">
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg px-5 rounded-pill"
+            >
+              <i class="bi bi-cpu"></i> Analyze Skin Lesion
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="container my-5 d-none" id="resultContainer">
+      <div class="card p-4 shadow-lg">
+        <h4 class="text-success fw-bold mb-4">
+          <i class="bi bi-clipboard2-pulse"></i> AI Diagnostic Report
+        </h4>
+
+        <div class="row equal-height-row">
+          <!-- LEFT -->
+          <div class="col-md-6">
+            <p><strong>Report ID:</strong> <span id="reportID"></span></p>
+            <p><strong>Diagnosis:</strong> <span id="diagnosisText"></span></p>
+            <p><strong>Confidence:</strong></p>
+            <h2 id="confidenceText" class="text-primary fw-bold">0%</h2>
+            <div class="progress mb-3">
+              <div
+                id="riskBar"
+                class="progress-bar progress-bar-striped progress-bar-animated"
+              ></div>
+            </div>
+            <p><strong>Risk Level:</strong> <span id="riskLevel"></span></p>
+            <a href="reports.html" class="btn btn-outline-primary mt-3">
+              <i class="bi bi-folder2-open"></i> View All Reports
+            </a>
+          </div>
+
+          <!-- RIGHT -->
+          <div class="col-md-6">
+            <h5 class="text-center mb-3">GradCAM Interactive Viewer</h5>
+
+            <div class="img-compare-wrapper">
+              <!-- ORIGINAL IMAGE -->
+              <img id="originalImage" class="compare-img" />
+
+              <!-- GRADCAM OVERLAY -->
+              <div class="img-overlay" id="overlayContainer">
+                <img id="gradcamImage" class="compare-img" />
+              </div>
+
+              <!-- Divider -->
+              <div class="slider-line" id="sliderLine"></div>
+
+              <!-- Drag Slider -->
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                id="compareSlider"
+                class="compare-slider"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="custom-footer text-white pt-5 pb-4 mt-5 shadow-lg">
+      <div class="container">
+        <div class="row text-center text-md-start">
+          <div class="col-md-5 mb-4 pe-md-5">
+            <h4 class="fw-bold mb-3">
+              <i class="bi bi-shield-check text-primary"></i> SafeSkin AI
+              <span class="text-primary">2.0</span>
+            </h4>
+            <p class="small opacity-75 mb-4 lh-lg">
+              A Next-Generation AI-Powered Skin Cancer Detection System.
+              Utilizing Deep Learning Ensembles and Explainable AI (Grad-CAM) to
+              support research on dermoscopic image classification.
+            </p>
+            <span
+              class="badge bg-primary bg-opacity-25 text-info border border-primary rounded-pill px-3 py-2"
+            >
+              <i class="bi bi-cpu me-1"></i> Ensemble Architecture
+            </span>
+          </div>
+
+          <div class="col-md-3 mb-4">
+            <h6
+              class="fw-semibold text-uppercase tracking-wider mb-4 text-primary"
+            >
+              Quick Links
+            </h6>
+            <ul class="list-unstyled small">
+              <li class="mb-3">
+                <a
+                  href="index.html"
+                  class="text-white text-decoration-none footer-link"
+                >
+                  <i class="bi bi-chevron-right small text-primary me-2"></i
+                  >Home
+                </a>
+              </li>
+              <li class="mb-3">
+                <a
+                  href="reports.html"
+                  class="text-white text-decoration-none footer-link"
+                >
+                  <i class="bi bi-chevron-right small text-primary me-2"></i
+                  >Reports
+                </a>
+              </li>
+              <li class="mb-3">
+                <a
+                  href="about.html"
+                  class="text-white text-decoration-none footer-link"
+                >
+                  <i class="bi bi-chevron-right small text-primary me-2"></i
+                  >About
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="col-md-4 mb-4">
+            <h6
+              class="fw-semibold text-uppercase tracking-wider mb-4 text-primary"
+            >
+              Developed By
+            </h6>
+            <div
+              class="d-flex align-items-center justify-content-center justify-content-md-start mb-3"
+            >
+              <div
+                class="bg-primary bg-opacity-25 text-primary rounded-circle p-2 me-3 border border-primary"
+              >
+                <i class="bi bi-person-fill fs-5"></i>
+              </div>
+              <div>
+                <p class="fw-bold mb-0">Mr. Sushant Sagar & Teams</p>
+                <p class="small opacity-75 mb-0">
+                  AI System Architect & Backend Developer
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <a
+                href="https://github.com/Sushantku1099"
+                class="text-white footer-social me-3 fs-5"
+                title="GitHub"
+                ><i class="bi bi-github"></i
+              ></a>
+              <a
+                href="https://www.linkedin.com/in/sushant-sagar-723b65338/"
+                class="text-white footer-social me-3 fs-5"
+                title="LinkedIn"
+                ><i class="bi bi-linkedin"></i
+              ></a>
+              <a href="mailto:sushantku1099@gmail.com" class="text-white footer-social fs-5" title="Email"
+                ><i class="bi bi-envelope-fill"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-light opacity-25 my-4" />
+
+        <div
+          class="d-flex flex-column flex-md-row justify-content-between align-items-center small opacity-75"
+        >
+          <div class="mb-2 mb-md-0">
+            &copy; 2026 SafeSkin AI Diagnostic System. All Rights Reserved.
+          </div>
+          <div>
+            Powered by <span class="fw-semibold text-info">FastAPI</span> &
+            <span class="fw-semibold text-warning">TensorFlow</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/script.js"></script>
+  </body>
+</html>
