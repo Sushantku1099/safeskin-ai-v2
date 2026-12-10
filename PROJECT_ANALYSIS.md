@@ -1,36 +1,44 @@
-# SafeSkin AI V2 — Seven-Class Skin Lesion Classification
+# SafeSkin AI V2 — Technical notes
 
-V2 is a full-stack dermoscopic classification project with an image gatekeeper, a stacked ensemble and report generation. The repository includes the frontend, backend, model files and a technical excerpt from the lab report.
+## Inference pipeline
 
-## Verified implementation
-
-- Upload screening checks pixels for uniformity and unstructured noise, then uses the bundled EfficientNetV2-B0 sigmoid and a second linear classifier on its pooled features. The lesion classifier runs after all checks pass. Its input uses an 80% center crop, CLAHE and 0–1 normalization. [Screening](backend/image_gate.py) · [Preprocessing](backend/main.py#L126)
-- The bundled DenseNet201 and InceptionV3 classifiers each end in seven softmax outputs. The API concatenates both sets of scores into 14 inputs for the logistic-regression meta-model and maps its predicted index to Actinic Keratosis, Basal Cell Carcinoma, Benign Keratosis, Dermatofibroma, Melanoma, Nevus or Vascular Lesion. [Class mapping](backend/main.py#L71) · [Meta-ensemble inference](backend/main.py#L260)
-- Grad-CAM targets the selected class in each base network. The API blends the two heatmaps and exposes the result through the browser frontend and PDF reporting workflow. [Grad-CAM](backend/main.py#L165) · [Overlay generation](backend/main.py#L276)
-- The local V2 snapshot establishes the seven-class implementation. The public backend at the shared upstream repository implements an older binary inference path. [Public backend source](https://github.com/Sushantku1099/safeskin-backend/blob/main/main.py)
-
-## Review findings
-
-- Earlier project copy listed 91.3% accuracy. Table VII of the lab report gives 75.63% accuracy and 74.50% balanced accuracy and identifies ROC-AUC of about 0.93 as a training-phase result. The README and About page now use the figures in Table VII. The report describes a stratified train, validation and test split. The supplied project has no training notebook or split manifest to independently reproduce the results or verify lesion-level separation. [Lab report, technical excerpt](<docs/SafeSkin2.0 Lab Report (technical excerpt).pdf>) · [README](README.md)
-- The binary threshold `0.173` belongs to V1. The V2 API selects a class with `meta_model.predict` and uses the maximum class score as its displayed confidence. [V2 inference](backend/main.py#L265)
-- The bundled scikit-learn artifact identifies version 1.6.1, and the Keras artifacts identify version 3.13.2. The local setup pins these versions. The API includes unauthenticated report routes and directly serves stored uploads, so the local run instructions bind to loopback. [Requirements](backend/requirements.txt) · [Report routes](backend/main.py#L381)
-
-## Local setup
-
-The V2 frontend uses port `3001`, the API uses port `8001`, and the default database is `backend/safeskin-v2.db`. Set `DATABASE_URL` in the process environment or in `backend/.env.local` to select a different database. The supplied frontend and backend retain their upstream Git history. [Run commands](README.md#local-setup)
+1. The upload gate checks for uniformity and unstructured pixel noise before running EfficientNetV2-B0. It checks the bundled sigmoid output against `0.17`, then applies a linear classifier to the L2-normalized, 1,280-element pooled features. The linear screen uses a margin of `-0.10`, selected on the calibration set. Rejections occur before lesion inference and report creation. [Gatekeeper implementation](backend/image_gate.py) · [API integration](backend/main.py#L209)
+2. Accepted images go through an 80% center crop, resizing, CLAHE, and pixel scaling to 0–1. DenseNet201 and InceptionV3 each return seven softmax scores. The API concatenates the two score vectors and passes the 14 values to the logistic-regression meta-model. Its maximum class score is displayed as model confidence. [Preprocessing](backend/main.py#L128) · [Ensemble inference](backend/main.py#L245)
+3. Grad-CAM targets the selected class in each base CNN. The API blends the two heatmaps, saves the overlay and a side-by-side comparison for the local viewer and PDF generator. [Grad-CAM](backend/main.py#L160) · [PDF generation](backend/main.py#L327)
 
 ## Gatekeeper verification
 
-The original `0.17` EfficientNetV2 cutoff accepted random noise and several non-dermoscopic photos. The updated gate checks image structure first, retains that cutoff, and applies a second linear classifier to L2-normalized, 1,280-element EfficientNetV2 embeddings. It rejects uploads before lesion inference or report creation. The linear screen uses a margin of `-0.10`, selected on the calibration sample.
+The previous EfficientNetV2 cutoff accepted random noise and some non-dermoscopic photos. The updated gate accepted 48 dermoscopic examples and rejected 100 unsupported examples across two local sets. The calibration set accounted for 36 dermoscopic and 82 unsupported examples. A separate set used after calibration accounted for 12 dermoscopic and 18 unsupported examples. The evaluation excluded byte-for-byte duplicates of fitting images.
 
-The local checks accepted all 48 dermoscopic examples and rejected all 100 unsupported examples across the calibration and fresh sets. The fresh set accounted for 12 dermoscopic and 18 unsupported examples. Tests compared image hashes to exclude byte-for-byte duplicates of fitting examples. Unsupported examples included uniform images, generated noise, logos, everyday objects and retinal fundus photos. The fresh and calibration skin images came from the public ISIC Archive. [ISIC Archive](https://www.isic-archive.com/) · [CIFAR-10 examples](https://huggingface.co/datasets/uoft-cs/cifar10) · [scikit-image examples](https://scikit-image.org/docs/stable/api/skimage.data.html) · [Fundus examples](https://github.com/gabyhernandez074-hub/eye_fundus_retinal_detachment)
+Unsupported inputs included uniform images, generated noise, logos, everyday photos, and retinal fundus images. The dermoscopic photos came from the public ISIC Archive. [ISIC Archive](https://www.isic-archive.com/) · [CIFAR-10 examples](https://huggingface.co/datasets/uoft-cs/cifar10) · [scikit-image examples](https://scikit-image.org/docs/stable/api/skimage.data.html) · [Fundus examples](https://github.com/gabyhernandez074-hub/eye_fundus_retinal_detachment)
 
-Local debugger breakpoints confirmed that rejected uploads did not reach the lesion ensemble and left report history empty. Six real ISIC dermoscopic uploads passed both gates, lesion inference, Grad-CAM, PDF generation and report cleanup. These results describe a limited engineering sample. Clinical screening performance requires a representative independent dataset.
+Debugger breakpoints confirmed that rejected uploads bypassed the lesion ensemble and left report history empty. Six real ISIC uploads passed the full workflow through lesion inference, Grad-CAM, PDF generation, and report cleanup. The checks cover a limited engineering sample. Clinical performance requires a representative independent dataset.
 
-Run the regression tests from the repository root after installing the backend requirements:
+The regression tests cover uniform inputs, noise, low and nonfinite scores, supplementary rejection, and acceptance by both classifiers. The fitting script expects development images under `dermoscopic/`, `photo/`, and `graphics/`. [Tests](tests/test_image_gate.py) · [Fitting script](tools/fit_gatekeeper_screen.py) · [Development sample manifest](tools/gatekeeper_development_sources.json)
 
-```sh
-python -m unittest discover -s tests
-```
+## Academic ensemble evaluation
 
-[Fit the linear screen](tools/fit_gatekeeper_screen.py) using the bundled checkpoint and a development directory organized into `dermoscopic`, `photo` and `graphics` subdirectories. The [fitting sample manifest](tools/gatekeeper_development_sources.json) lists the sources. Fixture images stay outside the repository.
+| Metric | Value reported in Table VII |
+| --- | ---: |
+| Accuracy | 75.63% |
+| Balanced accuracy | 74.50% |
+| Macro recall | 75% |
+| Macro precision | 61% |
+| Macro F1 | 66% |
+| Training-phase ROC-AUC | Approximately 0.93 |
+
+The report describes a stratified train, validation, and test split. Independent reproduction and verification of lesion-level separation require the original training notebook and split manifest. [Lab report excerpt](<docs/SafeSkin2.0 Lab Report (technical excerpt).pdf>)
+
+## Runtime and repository map
+
+| Path | Purpose |
+| --- | --- |
+| [backend/main.py](backend/main.py) | FastAPI routes, ensemble inference, Grad-CAM, and PDFs |
+| [backend/image_gate.py](backend/image_gate.py) | Quality checks and screening decisions |
+| [backend/gatekeeper_screen.json](backend/gatekeeper_screen.json) | Fitted linear-screen coefficients |
+| [backend/requirements.txt](backend/requirements.txt) | Runtime dependencies, including the Keras and scikit-learn versions used by the model artifacts |
+| [frontend/](frontend/) | Static upload, results, comparison slider, and history views |
+| [tests/](tests/) | Gatekeeper regression tests |
+| [tools/](tools/) | Fitting script and source manifest |
+
+The default local database is `backend/safeskin-v2.db`. Set `DATABASE_URL` in the process environment or `backend/.env.local` to use a different database. The API serves shared report history and stored image artifacts. The documented setup binds to loopback for local testing. [Local setup](README.md#run-locally)
