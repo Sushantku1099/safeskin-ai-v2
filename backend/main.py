@@ -7,6 +7,7 @@ import uuid
 import io
 import re
 import datetime
+from pathlib import Path
 import numpy as np
 import tensorflow as tf
 import keras 
@@ -35,6 +36,7 @@ from PIL import Image
 
 # Make sure you have models.py and database.py in your directory
 from database import Base, engine, get_db
+from image_gate import ImageGate
 import models
 
 # =========================================================
@@ -89,7 +91,7 @@ clinical_info = {
 
 model_dense = None
 model_incep = None
-model_gatekeeper = None
+image_gate = None
 meta_model = None
 
 # =========================================================
@@ -98,15 +100,15 @@ meta_model = None
 
 @app.on_event("startup")
 def load_models():
-    global model_dense, model_incep, model_gatekeeper, meta_model
+    global model_dense, model_incep, image_gate, meta_model
 
     dense_path = os.path.join(BASE_DIR, "densenet201_base.keras")
     incep_path = os.path.join(BASE_DIR, "inceptionv3_base.keras")
-    gate_path = os.path.join(BASE_DIR, "gatekeeper_model.keras") 
+    gate_path = Path(BASE_DIR) / "gatekeeper_model.keras"
     meta_path = os.path.join(BASE_DIR, "logistic_meta_model.pkl")
 
     print("🔄 Loading Gatekeeper (EfficientNetV2)...")
-    model_gatekeeper = keras.models.load_model(gate_path, compile=False) 
+    image_gate = ImageGate.load(gate_path, Path(BASE_DIR) / "gatekeeper_screen.json")
 
     print("🔄 Loading DenseNet201...")
     model_dense = keras.models.load_model(dense_path, compile=False) 
@@ -150,13 +152,6 @@ def preprocess_image(image: Image.Image):
     arr = np.expand_dims(arr, axis=0)
     
     return img_final, arr
-
-def preprocess_gatekeeper(image: Image.Image):
-    """Basic resize for EfficientNetV2 Gatekeeper (No CLAHE, No manual scaling)"""
-    img = image.convert("RGB").resize((IMG_SIZE, IMG_SIZE))
-    # EfficientNetV2 handles its own /255.0 scaling internally!
-    arr = np.array(img, dtype=np.float32) 
-    return np.expand_dims(arr, axis=0)
 
 # =========================================================
 # TARGETED GRADCAM (DECOUPLED & KERAS 3 SAFE)
@@ -239,28 +234,15 @@ async def predict(
     if min(image.size) < 2:
         raise HTTPException(400, "Image dimensions must be at least 2 by 2 pixels")
 
-    # 2. Preprocess for Deep Learning Ensembles
-    img_cropped, img_array = preprocess_image(image)
-
-    # 3. GATEKEEPER CHECK (Using EfficientNetV2 array)
-    gk_array = preprocess_gatekeeper(image)
-    gk_raw_output = model_gatekeeper.predict(gk_array, verbose=0)
-    
-    # Extract probability based on model output shape
-    if gk_raw_output.shape[-1] > 1:
-        gk_prob = float(gk_raw_output[0][1]) 
-    else:
-        gk_prob = float(gk_raw_output[0][0])
-
-    print(f"🤖 GATEKEEPER CONFIDENCE: {gk_prob:.4f}")
-
-    # Tunable threshold (Optimized via ROC Curve in Colab)
-    GATEKEEPER_THRESHOLD = 0.17 
-    if gk_prob < GATEKEEPER_THRESHOLD: 
+    # Screen the upload before the lesion ensemble preprocesses or stores it.
+    rejection = image_gate.rejection_reason(image)
+    if rejection:
         raise HTTPException(
-            status_code=400, 
-            detail=f"Image rejected. Does not appear to be a valid dermoscopic skin lesion. (Confidence: {gk_prob:.2f})"
+            status_code=400,
+            detail="Image rejected. Upload a clear dermoscopic skin image.",
         )
+
+    img_cropped, img_array = preprocess_image(image)
 
     # 4. DEEP LEARNING EXTRACTION
     p_dense = model_dense.predict(img_array, verbose=0)

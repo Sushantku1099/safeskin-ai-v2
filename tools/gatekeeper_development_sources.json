@@ -1,0 +1,149 @@
+{
+  "dermoscopic": {
+    "source": "https://api.isic-archive.com/api/docs/swagger/",
+    "image_ids": [
+      "ISIC_0000001",
+      "ISIC_0000003",
+      "ISIC_0000006",
+      "ISIC_0000007",
+      "ISIC_0000011",
+      "ISIC_0000014",
+      "ISIC_0000024",
+      "ISIC_0000028",
+      "ISIC_0000029",
+      "ISIC_0000031",
+      "ISIC_0000038",
+      "ISIC_0000041",
+      "ISIC_0000042",
+      "ISIC_0000045",
+      "ISIC_0000051",
+      "ISIC_0000056",
+      "ISIC_0000059",
+      "ISIC_0000060",
+      "ISIC_0000061",
+      "ISIC_0000062",
+      "ISIC_0000065",
+      "ISIC_0000067",
+      "ISIC_0000072",
+      "ISIC_0000074",
+      "ISIC_0000078",
+      "ISIC_0000084",
+      "ISIC_0000088",
+      "ISIC_0000092"
+    ]
+  },
+  "photo": {
+    "cifar10": {
+      "source": "https://huggingface.co/datasets/uoft-cs/cifar10",
+      "split": "test",
+      "config": "plain_text",
+      "row_indices_inclusive": [
+        0,
+        39
+      ]
+    },
+    "scikit_image": {
+      "source": "https://scikit-image.org/docs/stable/api/skimage.data.html",
+      "version": "0.25.2",
+      "samples": [
+        "astronaut",
+        "brick",
+        "camera",
+        "checkerboard",
+        "coffee",
+        "grass",
+        "hubble_deep_field",
+        "page",
+        "retina"
+      ]
+    },
+    "fundus": {
+      "source": "https://github.com/gabyhernandez074-hub/eye_fundus_retinal_detachment",
+      "paths": [
+        "Train/Heathy/Healthy1542.jpg",
+        "Train/Heathy/Healthy2086.jpg",
+        "Train/Heathy/Healthy263.jpg",
+        "Train/Heathy/Healthy3173.jpg",
+        "Train/Heathy/Healthy3717.jpg",
+        "Train/Heathy/Healthy455.jpg",
+        "Train/Retinal detachment/Retinal_detachment126.jpg",
+        "Train/Retinal detachment/Retinal_detachment333.jpg",
+        "Train/Retinal detachment/Retinal_detachment540.jpg",
+        "Train/Retinal detachment/Retinal_detachment792.jpg"
+      ]
+    }
+  },
+  "graphics": {
+    "generator": "Pillow",
+    "canvas_size": [
+      224,
+      224
+    ],
+    "background_and_foreground_pairs": [
+      [
+        "white",
+        "black"
+      ],
+      [
+        "red",
+        "yellow"
+      ],
+      [
+        "navy",
+        "white"
+      ],
+      [
+        "sandybrown",
+        "black"
+      ]
+    ],
+    "per_color_pair": [
+      "Flat background",
+      "Same background with foreground shapes"
+    ],
+    "shapes": {
+      "rounded_outline": {
+        "box": [
+          28,
+          28,
+          196,
+          196
+        ],
+        "radius": 20,
+        "width": 6
+      },
+      "polygon": [
+        [
+          64,
+          156
+        ],
+        [
+          112,
+          58
+        ],
+        [
+          160,
+          156
+        ],
+        [
+          142,
+          156
+        ],
+        [
+          112,
+          94
+        ],
+        [
+          83,
+          156
+        ]
+      ],
+      "rectangle": [
+        92,
+        125,
+        133,
+        133
+      ]
+    }
+  }
+}

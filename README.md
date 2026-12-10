@@ -19,7 +19,7 @@
 **SafeSkin AI 2.0** is a full-stack research prototype for classifying dermoscopic images into seven lesion categories.
 
 ### ✨ What's New in Version 2.0?
-* **Smart Gatekeeper:** An `EfficientNetV2` layer that intercepts and rejects non-skin/invalid images before they reach the main engine.
+* **Smart Gatekeeper:** Image quality checks and an `EfficientNetV2`-based screen reject unsupported uploads before lesion inference.
 * **Meta-Learning Fusion:** A logistic regression meta-model that combines the class scores from `DenseNet201` and `InceptionV3`.
 * **Decoupled Grad-CAM:** Generates heatmaps from the two base models for the selected class.
 * **Persistent Database:** SQLAlchemy integration for tracking patient history and reports.
@@ -34,9 +34,11 @@
 3. **Meta-Fusion (Logistic Regression):** Learns which base model to trust for specific lesion types, calculating the final 7-class prediction.
 
 ### 2. Gatekeeper and Class Selection
-The gatekeeper rejects scores below `0.17`. For accepted images, the logistic
-regression meta-model selects one of seven classes. The interface displays the
-maximum class score as confidence.
+The upload gate rejects flat images and unstructured pixel noise. It then checks
+the bundled EfficientNetV2 score and a linear dermoscopy screen fitted on its
+features. The lesion ensemble runs only when all checks pass. The interface
+displays the maximum ensemble class score as confidence. See the [gatekeeper
+verification notes](PROJECT_ANALYSIS.md#gatekeeper-verification) for the test scope.
 
 ---
 

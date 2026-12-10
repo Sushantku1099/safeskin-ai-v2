@@ -103,7 +103,7 @@
           <div class="card p-4 h-100">
             <h5><i class="bi bi-diagram-3"></i> 3-Stage AI Pipeline</h5>
             <p>
-              <strong>1. Gatekeeper:</strong> EfficientNetV2 filters out non-skin/invalid images.<br /><br />
+              <strong>1. Gatekeeper:</strong> Image quality and dermoscopy checks screen the upload.<br /><br />
               <strong>2. Base Models:</strong> DenseNet201 & InceptionV3 extract deep spatial features from the lesion.<br /><br />
               <strong>3. Meta-Model:</strong> A Logistic Regression classifier fuses the base outputs for the final 7-class prediction.
             </p>
@@ -112,9 +112,9 @@
 
         <div class="col-md-6 mb-4" data-aos="fade-left">
           <div class="card p-4 h-100">
-            <h5><i class="bi bi-sliders"></i> Gatekeeper Threshold</h5>
+            <h5><i class="bi bi-sliders"></i> Upload Checks</h5>
             <p>
-              Uploads with a gatekeeper score below <strong>0.17</strong> are rejected. The logistic regression meta-model selects one of the seven classes for accepted images.
+              The API checks for flat images and pixel noise, then screens the image with EfficientNetV2 and a second classifier on its features. The lesion ensemble handles accepted images.
             </p>
           </div>
         </div>
@@ -160,7 +160,7 @@
         <div class="col-md-4 mb-4" data-aos="zoom-in">
           <i class="bi bi-shield-lock icon-lg"></i>
           <h5>Smart Gatekeeper</h5>
-          <p>EfficientNetV2 rejects uploads that score below the gatekeeper threshold.</p>
+          <p>The gatekeeper screens uploads before lesion classification and report creation.</p>
         </div>
 
         <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="100">
